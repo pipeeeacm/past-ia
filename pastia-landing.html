@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PastIA — Que la IA lleve la cuenta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --g0: #0a1a0d;
+    --g1: #0f2a14;
+    --g2: #1a4a22;
+    --g3: #22622c;
+    --g4: #2d8a3e;
+    --g5: #3db356;
+    --g6: #5dd475;
+    --g7: #8feba3;
+    --g8: #c2f5cc;
+    --g9: #eafbee;
+    --accent: #00ff7f;
+    --accent2: #00e070;
+    --white: #f8fff9;
+    --muted: #7aad85;
+    --card-bg: rgba(26,74,34,0.45);
+    --glass: rgba(20,55,25,0.55);
+    --border: rgba(93,212,117,0.18);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--g0);
+    color: var(--white);
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.35;
+  }
+
+  /* ── MESH BACKGROUND ── */
+  .mesh {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 70% 55% at 15% 20%, rgba(45,138,62,0.28) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 85% 75%, rgba(0,255,127,0.10) 0%, transparent 55%),
+      radial-gradient(ellipse 40% 40% at 60% 10%, rgba(34,98,44,0.22) 0%, transparent 50%),
+      var(--g0);
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    backdrop-filter: blur(16px);
+    background: rgba(10,26,13,0.72);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.45rem;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+  }
+  .logo span { color: var(--white); }
+
+  .nav-pill {
+    font-size: 0.78rem; font-weight: 500;
+    color: var(--g7); letter-spacing: 0.08em;
+    background: rgba(93,212,117,0.08);
+    border: 1px solid var(--border);
+    padding: 0.35rem 0.9rem; border-radius: 99px;
+    text-transform: uppercase;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 8rem 2rem 5rem;
+    gap: 2rem;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-size: 0.75rem; font-weight: 500; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--accent);
+    background: rgba(0,255,127,0.08);
+    border: 1px solid rgba(0,255,127,0.25);
+    padding: 0.4rem 1rem; border-radius: 99px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-badge::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 1.8s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.4); }
+  }
+
+  .hero-h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-weight: 800; line-height: 1.06;
+    letter-spacing: -0.03em;
+    max-width: 820px;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+  .hero-h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--g6) 60%, var(--g7) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    font-weight: 300; color: var(--g7); line-height: 1.7;
+    max-width: 600px;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+
+  .hero-ctas {
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+
+  .btn-primary {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 1rem; padding: 0.9rem 2rem;
+    background: var(--accent); color: var(--g0);
+    border: none; border-radius: 12px; cursor: pointer;
+    transition: all 0.25s; letter-spacing: -0.01em;
+    box-shadow: 0 0 32px rgba(0,255,127,0.3);
+    text-decoration: none; display: inline-block;
+  }
+  .btn-primary:hover {
+    background: #00ff99; transform: translateY(-2px);
+    box-shadow: 0 0 48px rgba(0,255,127,0.5);
+  }
+
+  .btn-secondary {
+    font-family: 'DM Sans', sans-serif; font-weight: 500;
+    font-size: 1rem; padding: 0.9rem 2rem;
+    background: transparent; color: var(--g7);
+    border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
+    transition: all 0.25s; text-decoration: none; display: inline-block;
+  }
+  .btn-secondary:hover {
+    border-color: var(--g5); color: var(--white);
+    background: rgba(93,212,117,0.07);
+  }
+
+  /* ── SCROLL INDICATOR ── */
+  .scroll-hint {
+    position: absolute; bottom: 2.5rem;
+    display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+    font-size: 0.7rem; color: var(--muted); letter-spacing: 0.1em;
+    text-transform: uppercase;
+    animation: fadeUp 1s 0.8s ease both;
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--g5), transparent);
+    animation: scrollLine 2s ease infinite;
+  }
+  @keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* ── SECTION BASE ── */
+  section { position: relative; z-index: 1; }
+
+  .container { max-width: 1140px; margin: 0 auto; padding: 0 2rem; }
+
+  .section-label {
+    font-size: 0.72rem; font-weight: 500; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── PRODUCT SHOWCASE ── */
+  #producto {
+    padding: 7rem 2rem;
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+    max-width: 1140px;
+    margin: 0 auto;
+  }
+
+  /* PILL DISPENSER */
+  .pill-box-wrapper {
+    display: flex; flex-direction: column; align-items: center; gap: 2rem;
+  }
+
+  .pill-box-container {
+    position: relative;
+    width: 280px;
+  }
+
+  .pill-dispenser {
+    width: 280px;
+    background: linear-gradient(160deg, #1e4a28 0%, #0f2a14 100%);
+    border-radius: 28px;
+    border: 1.5px solid rgba(93,212,117,0.25);
+    box-shadow:
+      0 0 60px rgba(0,255,127,0.08),
+      0 32px 64px rgba(0,0,0,0.5),
+      inset 0 1px 0 rgba(255,255,255,0.06);
+    padding: 24px 22px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pill-dispenser::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,255,127,0.4), transparent);
+  }
+
+  .dispenser-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .dispenser-brand {
+    font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700;
+    color: var(--accent); letter-spacing: 0.04em;
+  }
+
+  .alarm-indicator {
+    display: flex; align-items: center; gap: 5px;
+    background: rgba(0,255,127,0.1);
+    border: 1px solid rgba(0,255,127,0.3);
+    border-radius: 99px; padding: 3px 9px;
+  }
+  .alarm-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 1.2s ease infinite;
+  }
+  .alarm-label { font-size: 0.62rem; color: var(--accent); font-weight: 500; letter-spacing: 0.08em; }
+
+  /* COMPARTMENTS GRID */
+  .compartments-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px;
+    margin-bottom: 18px;
+  }
+
+  .compartment {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.55rem; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; position: relative;
+    transition: all 0.3s;
+    flex-direction: column; gap: 2px;
+  }
+
+  .comp-taken {
+    background: rgba(93,212,117,0.12);
+    border: 1px solid rgba(93,212,117,0.2);
+    color: var(--g5);
+  }
+  .comp-taken::after {
+    content: '✓';
+    font-size: 1rem; color: var(--g5); display: block;
+  }
+
+  .comp-current {
+    background: rgba(0,255,127,0.18);
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 16px rgba(0,255,127,0.2), inset 0 0 12px rgba(0,255,127,0.05);
+    animation: glowPulse 2s ease infinite;
+  }
+  .comp-current::after {
+    content: '⏰';
+    font-size: 0.9rem;
+  }
+
+  .comp-locked {
+    background: rgba(15,42,20,0.6);
+    border: 1px solid rgba(93,212,117,0.08);
+    color: rgba(122,173,133,0.4);
+  }
+  .comp-locked::after {
+    content: '🔒';
+    font-size: 0.7rem; opacity: 0.5;
+  }
+
+  @keyframes glowPulse {
+    0%,100% { box-shadow: 0 0 16px rgba(0,255,127,0.2), inset 0 0 12px rgba(0,255,127,0.05); }
+    50% { box-shadow: 0 0 28px rgba(0,255,127,0.4), inset 0 0 16px rgba(0,255,127,0.12); }
+  }
+
+  .comp-day {
+    font-size: 0.5rem; color: var(--muted); margin-top: 2px;
+    text-align: center;
+  }
+
+  /* DISPENSER SCREEN */
+  .dispenser-screen {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(93,212,117,0.15);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+
+  .screen-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(93,212,117,0.08);
+  }
+  .screen-row:last-child { border-bottom: none; }
+  .screen-key { font-size: 0.58rem; color: var(--muted); }
+  .screen-val { font-size: 0.65rem; font-weight: 600; color: var(--g6); font-family: 'Syne', sans-serif; }
+  .screen-val.alert { color: var(--accent); animation: pulse 1.5s ease infinite; }
+
+  /* DISPENSER BUTTON */
+  .dispenser-btn {
+    width: 100%; padding: 11px;
+    background: linear-gradient(135deg, var(--g4), var(--g5));
+    border: none; border-radius: 10px;
+    font-family: 'Syne', sans-serif; font-size: 0.75rem; font-weight: 700;
+    color: var(--g0); cursor: pointer; letter-spacing: 0.04em;
+    box-shadow: 0 0 20px rgba(45,138,62,0.35);
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .dispenser-btn:hover { background: linear-gradient(135deg, var(--g5), var(--g6)); }
+
+  .pill-caption {
+    text-align: center;
+    font-size: 0.82rem; color: var(--muted);
+    font-style: italic;
+    max-width: 260px;
+  }
+
+  /* APP MOCKUP */
+  .app-mockup-wrapper {
+    display: flex; flex-direction: column; gap: 1.5rem;
+  }
+
+  .product-headline {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    font-weight: 800; line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+  .product-headline em {
+    font-style: normal; color: var(--accent);
+  }
+
+  .product-desc {
+    font-size: 1rem; color: var(--g7); line-height: 1.75;
+    font-weight: 300;
+  }
+
+  .feature-list {
+    display: flex; flex-direction: column; gap: 0.9rem;
+  }
+
+  .feature-item {
+    display: flex; align-items: flex-start; gap: 0.9rem;
+    padding: 1rem 1.2rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    backdrop-filter: blur(8px);
+    transition: all 0.25s;
+  }
+  .feature-item:hover {
+    border-color: rgba(93,212,117,0.35);
+    background: rgba(26,74,34,0.6);
+  }
+
+  .feature-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: rgba(0,255,127,0.1);
+    border: 1px solid rgba(0,255,127,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+  }
+
+  .feature-text strong {
+    display: block; font-size: 0.88rem; font-weight: 600; color: var(--white); margin-bottom: 2px;
+  }
+  .feature-text span { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
+  /* AI PHONE MOCKUP */
+  .phone-mockup {
+    width: 210px; margin: 0 auto;
+    background: linear-gradient(160deg, #1a3520, #0a1a0d);
+    border-radius: 36px;
+    border: 1.5px solid rgba(93,212,117,0.2);
+    box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 40px rgba(0,255,127,0.06);
+    padding: 14px 10px;
+    position: relative; overflow: hidden;
+  }
+
+  .phone-notch {
+    width: 60px; height: 8px; border-radius: 99px;
+    background: rgba(0,0,0,0.5); margin: 0 auto 10px;
+  }
+
+  .phone-screen {
+    background: var(--g0);
+    border-radius: 26px; overflow: hidden;
+    padding: 14px 12px;
+  }
+
+  .app-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .app-name { font-family: 'Syne', sans-serif; font-size: 0.65rem; font-weight: 700; color: var(--accent); }
+  .app-time { font-size: 0.58rem; color: var(--muted); }
+
+  .ai-chat-bubble {
+    padding: 9px 11px;
+    border-radius: 12px 12px 12px 4px;
+    font-size: 0.58rem; line-height: 1.55;
+    margin-bottom: 8px;
+  }
+  .ai-bubble {
+    background: rgba(0,255,127,0.1);
+    border: 1px solid rgba(0,255,127,0.2);
+    color: var(--g8);
+  }
+  .user-bubble {
+    background: rgba(26,74,34,0.6);
+    border: 1px solid var(--border);
+    color: var(--g7);
+    border-radius: 12px 12px 4px 12px;
+    margin-left: 20px;
+  }
+
+  .ai-typing {
+    display: flex; gap: 3px; align-items: center;
+    padding: 8px 11px;
+    background: rgba(0,255,127,0.06); border-radius: 12px;
+    width: fit-content;
+  }
+  .typing-dot {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--accent);
+    animation: typing 1.2s ease infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing {
+    0%,60%,100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  .app-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 10px;
+  }
+  .stat-card {
+    background: rgba(26,74,34,0.5);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 7px 8px;
+  }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 0.48rem; color: var(--muted); margin-top: 1px; }
+
+  /* ── QUOTES SECTION ── */
+  #hallazgos {
+    padding: 6rem 2rem;
+    background: linear-gradient(180deg, transparent, rgba(15,42,20,0.3), transparent);
+  }
+
+  .section-header { text-align: center; margin-bottom: 3.5rem; }
+  .section-h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 800; letter-spacing: -0.03em;
+    line-height: 1.2; margin-bottom: 0.75rem;
+  }
+  .section-sub { color: var(--muted); font-size: 1rem; font-weight: 300; }
+
+  .quotes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.2rem;
+    max-width: 1140px; margin: 0 auto;
+  }
+
+  .quote-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 1.8rem;
+    backdrop-filter: blur(12px);
+    transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .quote-card::before {
+    content: '"';
+    position: absolute; top: -0.5rem; left: 1rem;
+    font-family: 'Syne', sans-serif; font-size: 5rem; font-weight: 800;
+    color: rgba(0,255,127,0.08); line-height: 1;
+    pointer-events: none;
+  }
+  .quote-card:hover {
+    border-color: rgba(93,212,117,0.3);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+  }
+
+  .quote-text {
+    font-size: 0.95rem; line-height: 1.7; color: var(--g8);
+    font-weight: 300; margin-bottom: 1.2rem;
+    font-style: italic;
+  }
+
+  .quote-author {
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .quote-name { font-size: 0.8rem; font-weight: 600; color: var(--accent); }
+  .quote-role { font-size: 0.72rem; color: var(--muted); }
+
+  /* ── PAIN POINTS ── */
+  #dolores { padding: 6rem 2rem; }
+
+  .pain-intro {
+    max-width: 680px; margin: 0 auto 3.5rem;
+    text-align: center;
+  }
+  .pain-intro p { color: var(--muted); font-size: 1rem; margin-top: 0.75rem; line-height: 1.7; }
+
+  .pain-items {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    max-width: 1140px; margin: 0 auto;
+  }
+
+  .pain-card {
+    padding: 2rem 1.8rem;
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 20px; backdrop-filter: blur(10px);
+    position: relative; overflow: hidden;
+    transition: all 0.3s;
+  }
+  .pain-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(93,212,117,0.3);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  }
+
+  .pain-num {
+    font-family: 'Syne', sans-serif; font-size: 3.5rem; font-weight: 800;
+    color: rgba(0,255,127,0.07); line-height: 1;
+    position: absolute; top: 1rem; right: 1.5rem;
+  }
+
+  .pain-title {
+    font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700;
+    color: var(--white); margin-bottom: 0.75rem;
+  }
+
+  .pain-body { font-size: 0.88rem; color: var(--muted); line-height: 1.7; }
+
+  /* ── CONCEPT SECTION ── */
+  #concepto { padding: 6rem 2rem; }
+
+  .concept-inner {
+    max-width: 820px; margin: 0 auto;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 3rem;
+    backdrop-filter: blur(16px);
+    position: relative; overflow: hidden;
+  }
+  .concept-inner::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 60% at 80% 20%, rgba(0,255,127,0.04), transparent);
+    pointer-events: none;
+  }
+
+  .concept-inner .section-label { margin-bottom: 0.75rem; }
+  .concept-inner h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 800; letter-spacing: -0.03em;
+    margin-bottom: 1.5rem; line-height: 1.2;
+  }
+  .concept-inner p {
+    font-size: 1rem; color: var(--g7); line-height: 1.8; margin-bottom: 1rem;
+  }
+
+  .concept-badge {
+    display: inline-block;
+    background: rgba(0,255,127,0.06);
+    border: 1px solid rgba(0,255,127,0.15);
+    border-radius: 8px; padding: 0.6rem 1rem;
+    font-size: 0.75rem; color: var(--muted);
+    font-style: italic; margin-top: 0.5rem;
+  }
+
+  /* ── FORM SECTION ── */
+  #participar { padding: 7rem 2rem; }
+
+  .form-outer {
+    max-width: 660px; margin: 0 auto;
+  }
+
+  .form-header { text-align: center; margin-bottom: 2.5rem; }
+  .form-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+    font-weight: 800; letter-spacing: -0.03em; margin-bottom: 0.75rem;
+  }
+  .form-header p { color: var(--muted); font-size: 0.95rem; line-height: 1.7; }
+
+  .form-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 24px; padding: 2.5rem;
+    backdrop-filter: blur(16px);
+  }
+
+  .form-group { margin-bottom: 1.4rem; }
+  .form-group label {
+    display: block; font-size: 0.8rem; font-weight: 500;
+    color: var(--g7); margin-bottom: 0.5rem; letter-spacing: 0.02em;
+  }
+
+  .form-input {
+    width: 100%; padding: 0.85rem 1.1rem;
+    background: rgba(10,26,13,0.6);
+    border: 1px solid var(--border); border-radius: 12px;
+    color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+    outline: none; transition: all 0.25s;
+  }
+  .form-input:focus {
+    border-color: var(--g5);
+    box-shadow: 0 0 0 3px rgba(0,255,127,0.08);
+  }
+  .form-input::placeholder { color: var(--muted); }
+
+  .radio-group { display: flex; flex-direction: column; gap: 0.6rem; }
+
+  .radio-option {
+    display: flex; align-items: flex-start; gap: 0.8rem;
+    padding: 0.85rem 1rem;
+    background: rgba(10,26,13,0.4);
+    border: 1px solid var(--border); border-radius: 12px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .radio-option:hover {
+    border-color: rgba(93,212,117,0.3);
+    background: rgba(26,74,34,0.4);
+  }
+  .radio-option input { margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+
+  .radio-texts { flex: 1; }
+  .radio-main { font-size: 0.88rem; color: var(--white); font-weight: 500; }
+  .radio-sub { font-size: 0.73rem; color: var(--muted); margin-top: 1px; }
+
+  .form-textarea {
+    width: 100%; padding: 0.85rem 1.1rem;
+    background: rgba(10,26,13,0.6);
+    border: 1px solid var(--border); border-radius: 12px;
+    color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    outline: none; transition: all 0.25s; resize: vertical; min-height: 90px;
+  }
+  .form-textarea:focus {
+    border-color: var(--g5);
+    box-shadow: 0 0 0 3px rgba(0,255,127,0.08);
+  }
+
+  .form-promise {
+    font-size: 0.72rem; color: var(--muted); text-align: center;
+    margin-top: 1rem; line-height: 1.6;
+  }
+
+  .btn-submit {
+    width: 100%; padding: 1rem;
+    background: var(--accent); color: var(--g0);
+    border: none; border-radius: 12px; cursor: pointer;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+    letter-spacing: -0.01em;
+    box-shadow: 0 0 32px rgba(0,255,127,0.25);
+    transition: all 0.25s; margin-top: 1.2rem;
+  }
+  .btn-submit:hover {
+    background: #00ff99;
+    box-shadow: 0 0 48px rgba(0,255,127,0.4);
+    transform: translateY(-1px);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 4rem;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 1rem;
+  }
+
+  .footer-brand { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--accent); font-size: 1rem; }
+  .footer-copy { font-size: 0.75rem; color: var(--muted); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 860px) {
+    nav { padding: 1rem 1.5rem; }
+    .product-grid { grid-template-columns: 1fr; }
+    .pill-box-wrapper { order: -1; }
+    .pain-items { grid-template-columns: 1fr; }
+    footer { padding: 2rem 1.5rem; }
+  }
+  @media (max-width: 600px) {
+    .hero-ctas { flex-direction: column; align-items: center; }
+    .btn-primary, .btn-secondary { width: 100%; text-align: center; }
+    .concept-inner, .form-card { padding: 1.8rem 1.4rem; }
+  }
+
+  /* ── SCROLL ANIMATIONS ── */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1; transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+</style>
+</head>
+<body>
+
+<div class="mesh"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Past<span>IA</span></div>
+  <span class="nav-pill">Investigación · 2026</span>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-badge">Investigación en curso</div>
+  <h1 class="hero-h1">
+    Que la <em>IA lleve la cuenta</em>:<br>tú solo vive.
+  </h1>
+  <p class="hero-sub">
+    Estamos creando una solución inteligente para la gestión de medicamentos. Pensada para fomentar la independencia de los adultos mayores, facilitar el trabajo de cuidadores y apoyar el seguimiento en hogares y centros de salud.
+  </p>
+  <div class="hero-ctas">
+    <a href="#participar" class="btn-primary">Quiero saber más</a>
+    <a href="#hallazgos" class="btn-secondary">Lo que viven las familias</a>
+  </div>
+  <div class="scroll-hint">
+    <span>Descubre</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- PRODUCTO -->
+<section id="producto">
+  <div class="container">
+    <div class="product-grid">
+
+      <!-- PILL DISPENSER LEFT -->
+      <div class="pill-box-wrapper reveal">
+        <div class="pill-box-container">
+          <div class="pill-dispenser">
+            <div class="dispenser-header">
+              <span class="dispenser-brand">PastIA</span>
+              <div class="alarm-indicator">
+                <div class="alarm-dot"></div>
+                <span class="alarm-label">Alarma activa</span>
+              </div>
+            </div>
+
+            <!-- Compartments: 4 taken, 1 current alarm, 23 locked -->
+            <div class="compartments-grid">
+              <!-- Row 1 -->
+              <div class="compartment comp-taken"><span class="comp-day">Lun</span></div>
+              <div class="compartment comp-taken"><span class="comp-day">Mar</span></div>
+              <div class="compartment comp-taken"><span class="comp-day">Mié</span></div>
+              <div class="compartment comp-taken"><span class="comp-day">Jue</span></div>
+              <!-- Row 2 -->
+              <div class="compartment comp-current"><span class="comp-day">Hoy</span></div>
+              <div class="compartment comp-locked"><span class="comp-day">Sáb</span></div>
+              <div class="compartment comp-locked"><span class="comp-day">Dom</span></div>
+              <div class="compartment comp-locked"><span class="comp-day">Lun</span></div>
+              <!-- Row 3 -->
+              <div class="compartment comp-locked"></div>
+              <div class="compartment comp-locked"></div>
+              <div class="compartment comp-locked"></div>
+              <div class="compartment comp-locked"></div>
+              <!-- Row 4 -->
+              <div class="compartment comp-locked"></div>
+              <div class="compartment comp-locked"></div>
+              <div class="compartment comp-locked"></div>
+              <div class="compartment comp-locked"></div>
+            </div>
+
+            <div class="dispenser-screen">
+              <div class="screen-row">
+                <span class="screen-key">Próxima dosis</span>
+                <span class="screen-val alert">08:00 AM ⏰</span>
+              </div>
+              <div class="screen-row">
+                <span class="screen-key">Dosis tomadas hoy</span>
+                <span class="screen-val">2 / 3</span>
+              </div>
+              <div class="screen-row">
+                <span class="screen-key">Reservorio</span>
+                <span class="screen-val">23 días</span>
+              </div>
+              <div class="screen-row">
+                <span class="screen-key">Red familiar</span>
+                <span class="screen-val">Notificada ✓</span>
+              </div>
+            </div>
+
+            <button class="dispenser-btn">
+              🔔 Dispensar dosis actual
+            </button>
+          </div>
+        </div>
+        <p class="pill-caption">Prototipo conceptual · Aún no es un producto a la venta</p>
+      </div>
+
+      <!-- APP AI RIGHT -->
+      <div class="app-mockup-wrapper reveal reveal-delay-1">
+        <div class="section-label">El sistema en acción</div>
+        <h2 class="product-headline">
+          Un sistema que no falla,<br>aunque <em>tú te olvides</em>
+        </h2>
+        <p class="product-desc">
+          Compartimentos bloqueados que solo se liberan cuando suena la alarma. Si la pastilla no se toma, la alarma no se detiene y la app notifica automáticamente a toda la red familiar al instante.
+        </p>
+
+        <!-- Phone with AI -->
+        <div class="phone-mockup">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="app-header">
+              <span class="app-name">PastIA · IA</span>
+              <span class="app-time">08:03</span>
+            </div>
+
+            <div class="ai-chat-bubble ai-bubble">
+              🤖 Detecto que Rosa aún no tomó su dosis de las 8am. Notificando a María.
+            </div>
+            <div class="ai-chat-bubble user-bubble">
+              Gracias, estoy en camino.
+            </div>
+            <div class="ai-chat-bubble ai-bubble">
+              📊 Esta semana: 6/7 dosis tomadas. El martes hubo resistencia a las 9pm.
+            </div>
+            <div class="ai-typing">
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+            </div>
+
+            <div class="app-stats">
+              <div class="stat-card">
+                <div class="stat-num">94%</div>
+                <div class="stat-label">Adherencia mensual</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-num">3</div>
+                <div class="stat-label">Alertas esta semana</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-icon">🔒</div>
+            <div class="feature-text">
+              <strong>Compartimentos bloqueados</strong>
+              <span>Se liberan solo cuando llega la hora. Cero margen de error.</span>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">🧠</div>
+            <div class="feature-text">
+              <strong>IA predictiva</strong>
+              <span>Aprende los hábitos del adulto mayor y anticipa posibles olvidos antes de que ocurran.</span>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">👨‍👩‍👧</div>
+            <div class="feature-text">
+              <strong>Red familiar conectada</strong>
+              <span>Notificaciones instantáneas a todos los cuidadores cuando hay una alerta.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- QUOTES -->
+<section id="hallazgos">
+  <div class="container">
+    <div class="section-header reveal">
+      <p class="section-label">Lo que escuchamos · 15 entrevistas</p>
+      <h2 class="section-h2">No es que no quieras tomar tus pastillas.<br>Es que nadie te ha dado un sistema que realmente funcione para ti.</h2>
+      <p class="section-sub">Para entender el problema, primero hay que vivirlo. Nosotros escuchamos.</p>
+    </div>
+
+    <div class="quotes-grid">
+      <div class="quote-card reveal">
+        <p class="quote-text">Quieren seguir siendo como eran cuando joven.</p>
+        <div class="quote-author">
+          <span class="quote-name">Alejandra Avendaño</span>
+          <span class="quote-role">Cuidadora adulto mayor de 102 años</span>
+        </div>
+      </div>
+      <div class="quote-card reveal reveal-delay-1">
+        <p class="quote-text">No escuchó las indicaciones y le dio uno que es líquido. Terminó hospitalizada.</p>
+        <div class="quote-author">
+          <span class="quote-name">Alexandra</span>
+          <span class="quote-role">Cuidadora, sobre un cambio de medicamento entre cuidadoras</span>
+        </div>
+      </div>
+      <div class="quote-card reveal reveal-delay-2">
+        <p class="quote-text">Entonces dice que no, y lo escupe.</p>
+        <div class="quote-author">
+          <span class="quote-name">Claudia</span>
+          <span class="quote-role">Cuidadora de paciente con deterioro cognitivo</span>
+        </div>
+      </div>
+      <div class="quote-card reveal reveal-delay-3">
+        <p class="quote-text">Lo que tenga que tomar durante el día ya es responsabilidad de la familia o el cuidador.</p>
+        <div class="quote-author">
+          <span class="quote-name">C.G.</span>
+          <span class="quote-role">TENS, sobre el alta hospitalaria</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOLORES -->
+<section id="dolores">
+  <div class="container">
+    <div class="pain-intro reveal">
+      <p class="section-label">Tres dolores que estamos profundizando</p>
+      <h2 class="section-h2">Las entrevistas mostraron patrones comunes en familias, cuidadores y pacientes.</h2>
+    </div>
+    <div class="pain-items">
+      <div class="pain-card reveal">
+        <div class="pain-num">i</div>
+        <h3 class="pain-title">Coordinación entre cuidadores</h3>
+        <p class="pain-body">Cuando dos o más personas administran medicación en el mismo hogar, los errores aparecen en la transferencia de información —no en el olvido individual.</p>
+      </div>
+      <div class="pain-card reveal reveal-delay-1">
+        <div class="pain-num">ii</div>
+        <h3 class="pain-title">Transición desde el alta hospitalaria</h3>
+        <p class="pain-body">El paciente sale del hospital con un nuevo esquema y la familia debe asumirlo sin acompañamiento. El primer mes después del alta es el más crítico.</p>
+      </div>
+      <div class="pain-card reveal reveal-delay-2">
+        <div class="pain-num">iii</div>
+        <h3 class="pain-title">El día a día con resistencia</h3>
+        <p class="pain-body">En pacientes con deterioro cognitivo, el problema no es recordar la dosis: es lograr que el adulto mayor confíe y la tome.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCEPTO -->
+<section id="concepto">
+  <div class="container">
+    <div class="concept-inner reveal">
+      <p class="section-label">El concepto en validación</p>
+      <h2>Un sistema que no falla, aunque tú te olvides</h2>
+      <p>Compartimentos bloqueados que solo se liberan cuando suena la alarma. Si la pastilla no se toma, la alarma no se detiene y la app notifica automáticamente a toda la red familiar al instante. Además, su IA predictiva aprende los hábitos del adulto mayor y anticipa posibles olvidos antes de que ocurran.</p>
+      <p>La idea es simple: que cualquiera en la casa —el adulto mayor, la hija que pasa después del trabajo, la cuidadora del fin de semana— sepa, sin pensarlo, cuántas dosis quedan, cuántas se tomaron y a qué hora.</p>
+      <p>Pero esto es solo nuestra primera hipótesis. Antes de construirlo de verdad, queremos saber: ¿esto resuelve algo para ti, o estamos resolviendo el problema equivocado?</p>
+      <span class="concept-badge">Render conceptual · Aún no es un producto a la venta</span>
+    </div>
+  </div>
+</section>
+
+<!-- FORM -->
+<section id="participar">
+  <div class="container">
+    <div class="form-outer">
+      <div class="form-header reveal">
+        <p class="section-label">Sumate a la investigación</p>
+        <h2>¿Vives esto?<br>Queremos escucharte.</h2>
+        <p>Estamos en fase de descubrimiento. Sin productos. Sin promesas. Solo preguntas y ganas de entender.<br>Si dejas tu correo, te invitaremos a una entrevista corta o a probar prototipos cuando los tengamos.</p>
+      </div>
+
+      <div class="form-card reveal">
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input type="email" class="form-input" placeholder="tu@correo.com">
+        </div>
+
+        <div class="form-group">
+          <label>¿Cómo te relacionas con este problema?</label>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="rol" value="cuidador">
+              <div class="radio-texts">
+                <div class="radio-main">Cuido a un adulto mayor en casa</div>
+                <div class="radio-sub">Familiar, pareja o cercano que toma medicación regular</div>
+              </div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="rol" value="adulto">
+              <div class="radio-texts">
+                <div class="radio-main">Soy adulto mayor y tomo medicación regularmente</div>
+                <div class="radio-sub">Gestiono mis propios medicamentos día a día</div>
+              </div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="rol" value="profesional-cuidado">
+              <div class="radio-texts">
+                <div class="radio-main">Soy cuidador/a profesional</div>
+                <div class="radio-sub">Cuidadora pagada, TENS, asistente de hogar</div>
+              </div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="rol" value="salud">
+              <div class="radio-texts">
+                <div class="radio-main">Soy profesional de salud</div>
+                <div class="radio-sub">Médico, enfermero, químico farmacéutico</div>
+              </div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="rol" value="otro">
+              <div class="radio-texts">
+                <div class="radio-main">Otro</div>
+                <div class="radio-sub">Me interesa el tema por otra razón</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>¿Cuál es la dificultad más grande para ti? <span style="color:var(--muted)">(opcional)</span></label>
+          <textarea class="form-textarea" placeholder="Cuéntanos en tus propias palabras..."></textarea>
+        </div>
+
+        <p class="form-promise">Tu correo solo será usado para esta investigación. No spam. No compartimos tu datos con terceros. Puedes salir cuando quieras.</p>
+        <button class="btn-submit">Enviar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">PastIA</div>
+  <p class="footer-copy">Investigación abierta sobre cómo aliviar la gestión de medicamentos en el hogar.</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Dispenser button interaction
+  const btn = document.querySelector('.dispenser-btn');
+  if (btn) {
+    btn.addEventListener('click', () => {
+      const currentComp = document.querySelector('.comp-current');
+      if (currentComp) {
+        currentComp.classList.remove('comp-current');
+        currentComp.classList.add('comp-taken');
+        const span = currentComp.querySelector('.comp-day');
+        if (span) {
+          currentComp.innerHTML = '<span class="comp-day">Vie</span>';
+          currentComp.classList.add('comp-taken');
+        }
+      }
+      const alertVal = document.querySelector('.screen-val.alert');
+      if (alertVal) alertVal.textContent = 'Registrada ✓';
+      const dose = document.querySelectorAll('.screen-val')[1];
+      if (dose) dose.textContent = '3 / 3';
+      btn.textContent = '✓ Dosis registrada';
+      btn.style.background = 'linear-gradient(135deg, #1a4a22, #22622c)';
+      btn.style.color = '#5dd475';
+    });
+  }
+</script>
+</body>
+</html>
